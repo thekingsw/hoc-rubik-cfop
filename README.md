@@ -9,6 +9,7 @@ App Android đơn giản giúp học giải Rubik 3×3 theo phương pháp **CFO
    của anh (đặt mặt vàng lên trên, mặt xanh lá ra trước). Hoặc bấm **Xáo trộn** để lấy
    một khối ngẫu nhiên, hay **Nhập ký hiệu** để dán công thức xáo trộn
    (ví dụ: `R U R' U' R' F R2 U' R' U' R U R' F'`).
+   - **Quét bằng camera**: bấm **📷 Quét khối bằng camera**, làm theo hướng dẫn trên màn hình (6 mặt: xanh lá → cam → xanh dương → đỏ → vàng → trắng). App nhận màu từng ô rồi điền vào hình khối; anh soát lại và sửa ô sai (nếu có) trước khi giải.
 2. Bấm **Giải khối này** — app tính cách giải rồi hướng dẫn từng nước.
 3. **Màn hướng dẫn**: mỗi bước hiện một nước xoay (R, U, R'...). Bấm **Bước tiếp**
    để xoay theo, hoặc **Tự chạy** để app tự chạy từng bước. Hình khối cập nhật

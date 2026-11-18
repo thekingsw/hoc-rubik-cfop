@@ -99,6 +99,8 @@ fun InputScreen(
     var scrambleText by remember { mutableStateOf("") }
     var solving by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
+    var scanning by remember { mutableStateOf(false) }
+    var scanNotice by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
 
     val counts = IntArray(6) { c -> state.count { it == c } }
@@ -155,6 +157,21 @@ fun InputScreen(
         }
     }
 
+    if (scanning) {
+        CameraScanScreen(
+            onDone = { scanned ->
+                state = scanned
+                faceIndex = 0
+                error = null
+                scanNotice = "Đã quét xong bằng camera. Anh soát lại từng mặt (đối chiếu với khối thật), " +
+                    "ô nào sai thì chạm và chọn lại màu, rồi bấm Giải."
+                scanning = false
+            },
+            onCancel = { scanning = false },
+        )
+        return
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -176,6 +193,18 @@ fun InputScreen(
             fontSize = 14.sp,
             color = Color.Gray,
         )
+        Spacer(Modifier.height(8.dp))
+        Button(
+            onClick = {
+                scanNotice = null
+                scanning = true
+            },
+            modifier = Modifier.fillMaxWidth(),
+        ) { Text("📷  Quét khối bằng camera") }
+        if (scanNotice != null) {
+            Spacer(Modifier.height(6.dp))
+            Text(scanNotice!!, fontSize = 13.sp, color = Color(0xFF388E3C))
+        }
         Spacer(Modifier.height(8.dp))
 
         // 3D cube: colours appear as the user fills them in; it turns
@@ -354,6 +383,7 @@ fun InputScreen(
                 state = blankState()
                 faceIndex = 0
                 error = null
+                scanNotice = null
             }) { Text("Đặt lại") }
         }
         Spacer(Modifier.height(12.dp))
