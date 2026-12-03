@@ -22,7 +22,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -233,7 +237,7 @@ fun TrainingScreen(onBack: () -> Unit, onTest: () -> Unit, onFlashcards: () -> U
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
 private fun CaseDetail(
     case: TrainingCase,
@@ -393,17 +397,22 @@ private fun CaseDetail(
             ) { Text("Sau →") }
         }
         // --- Chọn tốc độ tự chạy: thời gian chờ giữa các nước ---
+        Spacer(Modifier.height(8.dp))
         Row(
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(top = 6.dp),
         ) {
             Text("Tự chạy mỗi:", fontSize = 13.sp, color = Color.Gray)
-            listOf(1000L, 2000L, 3000L, 4000L).forEach { ms ->
-                if (speedMs == ms) {
-                    Button(onClick = { speedMs = ms }) { Text("${ms / 1000}s", fontSize = 13.sp) }
-                } else {
-                    OutlinedButton(onClick = { speedMs = ms }) { Text("${ms / 1000}s", fontSize = 13.sp) }
+            SingleChoiceSegmentedButtonRow(
+                modifier = Modifier.weight(1f),
+            ) {
+                listOf(1000L, 2000L, 3000L, 4000L).forEachIndexed { index, ms ->
+                    SegmentedButton(
+                        selected = speedMs == ms,
+                        onClick = { speedMs = ms },
+                        shape = SegmentedButtonDefaults.itemShape(index = index, count = 4),
+                        modifier = Modifier.height(48.dp),
+                    ) { Text("${ms / 1000}s", fontSize = 14.sp) }
                 }
             }
         }

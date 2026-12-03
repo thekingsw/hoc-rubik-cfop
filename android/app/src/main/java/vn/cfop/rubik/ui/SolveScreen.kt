@@ -28,6 +28,10 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -176,7 +180,7 @@ private fun MoveChips(
  * Các nước xoay cả khối (y, y', y2) nằm ngay trong công thức, không còn nút
  * xoay riêng; ký hiệu luôn theo hướng cầm chuẩn (xanh lá ở trước, vàng ở trên).
  */
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun SolveScreen(
     initialState: IntArray,
@@ -432,7 +436,8 @@ fun SolveScreen(
         }
 
         // --- Nút điều khiển: luôn nằm sát đáy, không bao giờ bị che ---
-        Spacer(Modifier.height(6.dp))
+        // Hàng 1: điều hướng tay — 3 nút chia đều bề ngang, cao 52dp, cách nhau 8dp.
+        Spacer(Modifier.height(8.dp))
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -444,7 +449,9 @@ fun SolveScreen(
                     if (current > 0) current--
                 },
                 enabled = current > 0,
-                modifier = Modifier.height(52.dp),
+                modifier = Modifier
+                    .weight(1f)
+                    .height(52.dp),
             ) { Text("◀ Lùi") }
             Button(
                 onClick = {
@@ -466,32 +473,44 @@ fun SolveScreen(
                     current = stageStarts.getOrElse(currentStageIndex + 1) { total }
                 },
                 enabled = current < total,
-                modifier = Modifier.height(52.dp),
+                modifier = Modifier
+                    .weight(1f)
+                    .height(52.dp),
             ) { Text("1 bước ⏭") }
-            OutlinedButton(
-                onClick = { autoPlay = !autoPlay },
-                enabled = current < total,
-                modifier = Modifier.height(52.dp),
-            ) { Text(if (autoPlay) "⏸ Dừng" else "▶ Tự chạy") }
         }
-        // --- Chọn tốc độ tự chạy: thời gian chờ giữa các nước ---
+        // Hàng 2: tự chạy — nút bật/tắt + thanh chọn tốc độ (segmented) cạnh nhau.
+        Spacer(Modifier.height(8.dp))
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text("Tự chạy mỗi:", fontSize = 13.sp, color = Color.Gray)
-            listOf(1000L, 2000L, 3000L, 4000L).forEach { ms ->
-                if (speedMs == ms) {
-                    Button(
+            if (autoPlay) {
+                Button(
+                    onClick = { autoPlay = false },
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(48.dp),
+                ) { Text("⏸ Dừng") }
+            } else {
+                OutlinedButton(
+                    onClick = { autoPlay = true },
+                    enabled = current < total,
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(48.dp),
+                ) { Text("▶ Tự chạy") }
+            }
+            SingleChoiceSegmentedButtonRow(
+                modifier = Modifier.weight(1.5f),
+            ) {
+                listOf(1000L, 2000L, 3000L, 4000L).forEachIndexed { index, ms ->
+                    SegmentedButton(
+                        selected = speedMs == ms,
                         onClick = { speedMs = ms },
-                        modifier = Modifier.height(36.dp),
-                    ) { Text("${ms / 1000}s", fontSize = 13.sp) }
-                } else {
-                    OutlinedButton(
-                        onClick = { speedMs = ms },
-                        modifier = Modifier.height(36.dp),
-                    ) { Text("${ms / 1000}s", fontSize = 13.sp) }
+                        shape = SegmentedButtonDefaults.itemShape(index = index, count = 4),
+                        modifier = Modifier.height(48.dp),
+                    ) { Text("${ms / 1000}s", fontSize = 14.sp) }
                 }
             }
         }
