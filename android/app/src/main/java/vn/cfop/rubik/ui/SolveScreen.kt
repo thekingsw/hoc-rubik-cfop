@@ -33,6 +33,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -208,6 +209,7 @@ fun SolveScreen(
     }
     var current by remember { mutableIntStateOf(0) } // moves applied
     var autoPlay by remember { mutableStateOf(false) }
+    var speedMs by remember { mutableLongStateOf(2000L) } // thời gian chờ giữa các nước khi tự chạy
     val total = flat.size
 
     var showAllSteps by remember { mutableStateOf(false) }
@@ -316,9 +318,9 @@ fun SolveScreen(
         }
     }
 
-    LaunchedEffect(autoPlay, current) {
+    LaunchedEffect(autoPlay, current, speedMs) {
         if (autoPlay && current < total) {
-            delay(900)
+            delay(speedMs)
             current++
         } else if (current >= total) {
             autoPlay = false
@@ -456,13 +458,42 @@ fun SolveScreen(
                     .weight(1f)
                     .height(52.dp),
             ) {
-                Text(if (current == 0) "Bắt đầu ▶" else "Bước tiếp ▶", fontSize = 16.sp)
+                Text(if (current == 0) "Bắt đầu ▶" else "1 nước ▶", fontSize = 16.sp)
             }
+            OutlinedButton(
+                onClick = {
+                    autoPlay = false
+                    current = stageStarts.getOrElse(currentStageIndex + 1) { total }
+                },
+                enabled = current < total,
+                modifier = Modifier.height(52.dp),
+            ) { Text("1 bước ⏭") }
             OutlinedButton(
                 onClick = { autoPlay = !autoPlay },
                 enabled = current < total,
                 modifier = Modifier.height(52.dp),
             ) { Text(if (autoPlay) "⏸ Dừng" else "▶ Tự chạy") }
+        }
+        // --- Chọn tốc độ tự chạy: thời gian chờ giữa các nước ---
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text("Tự chạy mỗi:", fontSize = 13.sp, color = Color.Gray)
+            listOf(1000L, 2000L, 3000L, 4000L).forEach { ms ->
+                if (speedMs == ms) {
+                    Button(
+                        onClick = { speedMs = ms },
+                        modifier = Modifier.height(36.dp),
+                    ) { Text("${ms / 1000}s", fontSize = 13.sp) }
+                } else {
+                    OutlinedButton(
+                        onClick = { speedMs = ms },
+                        modifier = Modifier.height(36.dp),
+                    ) { Text("${ms / 1000}s", fontSize = 13.sp) }
+                }
+            }
         }
         Row(
             modifier = Modifier.fillMaxWidth(),

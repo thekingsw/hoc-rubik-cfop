@@ -29,6 +29,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -243,6 +244,7 @@ private fun CaseDetail(
     val pattern = remember(case) { case.patternState() }
     var step by remember(case) { mutableIntStateOf(0) } // algorithm moves applied
     var autoPlay by remember { mutableStateOf(false) }
+    var speedMs by remember { mutableLongStateOf(2000L) } // thời gian chờ giữa các nước khi tự chạy
     val total = case.algorithm.size
 
     // Khung hình cố định cho luyện tập: xanh lá trước, cam phải. Không xoay cả khối.
@@ -287,9 +289,9 @@ private fun CaseDetail(
             }
         }
     }
-    LaunchedEffect(autoPlay, step) {
+    LaunchedEffect(autoPlay, step, speedMs) {
         if (autoPlay && step < total) {
-            delay(900)
+            delay(speedMs)
             step++
         } else if (step >= total) {
             autoPlay = false
@@ -389,6 +391,21 @@ private fun CaseDetail(
                 onClick = { autoPlay = false; if (step < total) step++ },
                 enabled = step < total,
             ) { Text("Sau →") }
+        }
+        // --- Chọn tốc độ tự chạy: thời gian chờ giữa các nước ---
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.padding(top = 6.dp),
+        ) {
+            Text("Tự chạy mỗi:", fontSize = 13.sp, color = Color.Gray)
+            listOf(1000L, 2000L, 3000L, 4000L).forEach { ms ->
+                if (speedMs == ms) {
+                    Button(onClick = { speedMs = ms }) { Text("${ms / 1000}s", fontSize = 13.sp) }
+                } else {
+                    OutlinedButton(onClick = { speedMs = ms }) { Text("${ms / 1000}s", fontSize = 13.sp) }
+                }
+            }
         }
         Spacer(Modifier.height(8.dp))
         Text(case.tip, fontSize = 14.sp)
